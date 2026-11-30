@@ -76,7 +76,7 @@ AudioMixerController:
     - fe3adb2bdbf724547bb6351cdf419b98
     - 8c9b023b73d05c943a6d9b5a6139c30a
     - c5fb8241cfd55db44ba572bacebf20f6
-    name: All
+    name: ' '
   m_CurrentViewIndex: 0
   m_TargetSnapshot: {fileID: 24500006}
 --- !u!243 &24300002

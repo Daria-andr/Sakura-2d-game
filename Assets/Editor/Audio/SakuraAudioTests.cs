@@ -13,10 +13,18 @@ using Object=UnityEngine.Object;
 public static class SakuraAudioTests
 {
     static SakuraAudioTests() { EditorApplication.playModeStateChanged += State; }
+    static double startAfter;
     [MenuItem("Tools/Sakura/Test Assignment 12 Audio")]
     public static void Run() {
         File.WriteAllText("Logs/Assignment12-tests.txt", "Automated Unity Editor Play Mode checks\n");
         SessionState.SetBool("SakuraAudioTesting",true);
+        startAfter=EditorApplication.timeSinceStartup+2;
+        EditorApplication.update-=BeginWhenReady;
+        EditorApplication.update+=BeginWhenReady;
+    }
+    static void BeginWhenReady() {
+        if(EditorApplication.isCompiling || EditorApplication.isUpdating || EditorApplication.timeSinceStartup<startAfter) return;
+        EditorApplication.update-=BeginWhenReady;
         EditorSceneManager.OpenScene("Assets/Scenes/MainMenu.unity");
         EditorApplication.isPlaying=true;
     }
@@ -26,5 +34,6 @@ public static class SakuraAudioTests
         if(state==PlayModeStateChange.EnteredPlayMode) new GameObject("Audio test runner").AddComponent<SakuraAudioTestRunner>();
     }
 }
+
 
 
