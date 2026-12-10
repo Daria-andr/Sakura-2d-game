@@ -1,4 +1,5 @@
 using UnityEngine;
+// Pooled boss projectile (Assignment 14-15, part B): returned to SakuraPool instead of Destroy().
 public class BossProjectile : MonoBehaviour
 {
     public float speed; public float lifetime;
@@ -9,9 +10,12 @@ public class BossProjectile : MonoBehaviour
     bool used;
     SpriteRenderer visual;
     float age;
+    readonly RaycastHit2D[] hits=new RaycastHit2D[8];
     void Awake() {
         LevelBalance.Apply(this);visual=GetComponent<SpriteRenderer>();}
-    void Start() {Destroy(gameObject,lifetime);}
+    void OnEnable() {used=false;age=0f;direction=Vector2.left;CancelInvoke();Invoke(nameof(Expire),lifetime);}
+    void OnDisable() {CancelInvoke();}
+    void Expire() {SakuraPool.Release(gameObject);}
     public void SetDirection(int value) {SetVelocityDirection(value<0?Vector2.left:Vector2.right);}
     public void AimAt(Vector2 point) {SetVelocityDirection(point-(Vector2)transform.position);}
     void SetVelocityDirection(Vector2 value)
@@ -24,8 +28,8 @@ public class BossProjectile : MonoBehaviour
     {
         if(used) return;
         float distance=Mathf.Max(0,speed)*Time.fixedDeltaTime;
-        foreach(var hit in Physics2D.CircleCastAll(transform.position,0.1f,direction,distance))
-        { Hit(hit.collider); if(used) return; }
+        int count=Physics2D.CircleCast(transform.position,0.1f,direction,new ContactFilter2D().NoFilter(),hits,distance);
+        for(int i=0;i<count;i++) { Hit(hits[i].collider); if(used) return; }
         transform.position+=(Vector3)(direction*distance);
     }
     void Update()
@@ -40,7 +44,7 @@ public class BossProjectile : MonoBehaviour
     {
         if(used || other==null || other.transform.IsChildOf(transform) || other.GetComponentInParent<BossController>()!=null) return;
         var player=other.GetComponentInParent<PlayerHealth>();
-        if(player!=null) {used=true;player.TakeDamage(damage);Destroy(gameObject);}
-        else if(!other.isTrigger && other.CompareTag("Ground")) {used=true;Destroy(gameObject);}
+        if(player!=null) {used=true;player.TakeDamage(damage);SakuraPool.Release(gameObject);}
+        else if(!other.isTrigger && other.CompareTag("Ground")) {used=true;SakuraPool.Release(gameObject);}
     }
 }

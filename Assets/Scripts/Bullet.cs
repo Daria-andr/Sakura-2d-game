@@ -1,7 +1,8 @@
-
 using UnityEngine;
 using System.Collections;
 
+// Pooled bullet (Assignment 14-15, part B): taken from SakuraPool on shot,
+// returned to the pool on hit or after its lifetime — never Destroy()ed in normal play.
 public class Bullet : MonoBehaviour
 {
     [Header("Bullet Settings")]
@@ -18,29 +19,38 @@ public class Bullet : MonoBehaviour
     private Animator animator;
     private Rigidbody2D rb;
     private Collider2D bulletCollider;
+    private SpriteRenderer sr;
+    private WaitForSeconds hitWait;
+    private readonly RaycastHit2D[] hits = new RaycastHit2D[8];
 
     void Awake() {
         LevelBalance.Apply(this);
         animator = GetComponent<Animator>();
         rb = GetComponent<Rigidbody2D>();
         bulletCollider = GetComponent<Collider2D>();
+        sr = GetComponent<SpriteRenderer>();
+        hitWait = new WaitForSeconds(hitAnimationDuration);
     }
 
-    void Start()
+    void OnEnable()
     {
-        Destroy(gameObject, lifetime);
-#if UNITY_EDITOR
-        System.IO.Directory.CreateDirectory("Logs");
-        System.IO.File.AppendAllText("Logs/BossDamageTrace.txt", $"SPAWN pos={transform.position} direction={direction} speed={speed} damage={damage}\n");
-#endif
+        // Reset everything a previous use may have changed.
+        hasHit = false;
+        if (bulletCollider != null) bulletCollider.enabled = true;
+        if (rb != null) { rb.simulated = true; rb.linearVelocity = Vector2.zero; }
+        if (animator != null) { animator.Rebind(); animator.Update(0f); }
+        StartCoroutine(Expire());
+    }
+
+    IEnumerator Expire()
+    {
+        yield return new WaitForSeconds(lifetime);
+        if (!hasHit) SakuraPool.Release(gameObject);
     }
 
     public void SetDirection(int newDirection)
     {
         direction = newDirection >= 0 ? 1 : -1;
-
-        SpriteRenderer sr = GetComponent<SpriteRenderer>();
-
         if (sr != null)
             sr.flipX = direction < 0;
     }
@@ -48,33 +58,26 @@ public class Bullet : MonoBehaviour
     void FixedUpdate()
     {
         if (hasHit) return;
-        foreach (var hit in Physics2D.CircleCastAll(transform.position, 0.06f, Vector2.right * direction, Mathf.Max(0,speed) * Time.fixedDeltaTime))
+        // Non-allocating cast: CircleCastAll created a new array every physics step.
+        int count = Physics2D.CircleCast(transform.position, 0.06f, Vector2.right * direction,
+            new ContactFilter2D().NoFilter(), hits, Mathf.Max(0, speed) * Time.fixedDeltaTime);
+        for (int i = 0; i < count; i++)
         {
+            var hit = hits[i];
             if (hit.collider == bulletCollider || hit.collider.transform.IsChildOf(transform)) continue;
             OnTriggerEnter2D(hit.collider);
             if (hasHit) return;
         }
         if (rb != null)
         {
-            rb.linearVelocity = new Vector2(
-                direction * speed, 0f
-            );
+            rb.linearVelocity = new Vector2(direction * speed, 0f);
         }
         else
         {
-            transform.position +=
-                Vector3.right * direction * speed *
-                Time.fixedDeltaTime;
+            transform.position += Vector3.right * direction * speed * Time.fixedDeltaTime;
         }
     }
 
-    void OnDestroy()
-    {
-#if UNITY_EDITOR
-        System.IO.Directory.CreateDirectory("Logs");
-        System.IO.File.AppendAllText("Logs/BossDamageTrace.txt", $"END pos={transform.position} hit={hasHit}\n");
-#endif
-    }
     void OnTriggerEnter2D(Collider2D other)
     {
         if (hasHit) return;
@@ -82,26 +85,15 @@ public class Bullet : MonoBehaviour
         if (other.GetComponentInParent<PlayerMovement>() != null)
             return;
 
-        BossController boss =
-            other.GetComponentInParent<BossController>();
-
+        BossController boss = other.GetComponentInParent<BossController>();
         if (boss != null)
         {
-
-#if UNITY_EDITOR
-            System.IO.File.AppendAllText("Logs/BossDamageTrace.txt", $"BOSS HIT {boss.name} bullet={transform.position} HP before={boss.CurrentHealth} damage={damage}\n");
-#endif
             boss.TakeDamage(damage);
-#if UNITY_EDITOR
-            System.IO.File.AppendAllText("Logs/BossDamageTrace.txt", $"HP after={boss.CurrentHealth} slider={(boss.healthBar!=null?boss.healthBar.value:-1)}\n");
-#endif
             StartCoroutine(PlayHitAnimation());
             return;
         }
 
-        Enemy enemy =
-            other.GetComponentInParent<Enemy>();
-
+        Enemy enemy = other.GetComponentInParent<Enemy>();
         if (enemy != null)
         {
             enemy.TakeDamage(damage);
@@ -111,9 +103,6 @@ public class Bullet : MonoBehaviour
 
         if (other.CompareTag("Ground"))
         {
-#if UNITY_EDITOR
-            System.IO.File.AppendAllText("Logs/BossDamageTrace.txt", $"GROUND HIT {other.name} bullet={transform.position} bounds={other.bounds}\n");
-#endif
             StartCoroutine(PlayHitAnimation());
         }
     }
@@ -136,10 +125,8 @@ public class Bullet : MonoBehaviour
             animator.SetTrigger("Hit");
         }
 
-        yield return new WaitForSeconds(
-            hitAnimationDuration
-        );
+        yield return hitWait;
 
-        Destroy(gameObject);
+        SakuraPool.Release(gameObject);
     }
 }

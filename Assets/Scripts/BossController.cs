@@ -71,6 +71,7 @@ public class BossController : MonoBehaviour
     }
 
     void OnEnable() => nextAttackTime = Time.time + Mathf.Max(0.2f, AttackInterval);
+    void Start() => SakuraPool.Prewarm(projectilePrefab, 4); // Part B: no Instantiate during the fight
 
     void Update()
     {
@@ -90,7 +91,7 @@ public class BossController : MonoBehaviour
         if (!IsDead && projectilePrefab != null && shootPoint != null)
         {
             SakuraAudio.Play(SakuraAudio.Cue.Attack);
-            var projectile = Instantiate(projectilePrefab, shootPoint.position, Quaternion.identity);
+            var projectile = SakuraPool.Spawn(projectilePrefab, shootPoint.position, Quaternion.identity);
             if (projectile.TryGetComponent<BossProjectile>(out var shot))
             {
                 if (target != null)

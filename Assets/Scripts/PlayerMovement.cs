@@ -44,6 +44,12 @@ public class PlayerMovement : MonoBehaviour
     private bool mobileJump;
     private bool mobileShoot;
 
+    void Start()
+    {
+        // Part B: create a few bullets up front so the first shots do not allocate.
+        SakuraPool.Prewarm(bulletPrefab, 8);
+    }
+
     void Awake() {
         LevelBalance.Apply(this);
         rb = GetComponent<Rigidbody2D>();
@@ -221,11 +227,7 @@ public class PlayerMovement : MonoBehaviour
         if (!isActiveAndEnabled)
             yield break;
 
-        GameObject bullet = Instantiate(
-            bulletPrefab,
-            bulletPoint.position,
-            Quaternion.identity
-        );
+        GameObject bullet = SakuraPool.Spawn(bulletPrefab, bulletPoint.position, Quaternion.identity);
 
         Bullet bulletScript =
             bullet.GetComponent<Bullet>();
