@@ -59,6 +59,7 @@ public class PlayerHealth : MonoBehaviour
             return;
 
         PlayDamageSound();
+        SakuraJuice.Play(SakuraJuice.Event.Hit, transform.position, spriteRenderer, true);
         currentHealth = Mathf.Max(
             0, currentHealth - damage
             
@@ -118,7 +119,8 @@ IEnumerator Invulnerability()
 {
     isInvulnerable = true;
 
-    float timer = 0f;
+    yield return new WaitForSeconds(.1f); // Let the hit flash remain visible before blinking.
+    float timer = .1f;
 
     while (timer < invulnerabilityTime)
     {
@@ -146,6 +148,7 @@ IEnumerator Invulnerability()
 
         isDead = true;
         SakuraAudio.Play(SakuraAudio.Cue.Death);
+        SakuraJuice.Play(SakuraJuice.Event.Death, transform.position);
         StopAllCoroutines();
 
         if (spriteRenderer != null)

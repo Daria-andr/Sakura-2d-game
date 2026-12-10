@@ -18,6 +18,7 @@ public class HeartPickup : Hazard
         {
             collected = true;
             SakuraAudio.Play(SakuraAudio.Cue.Pickup);
+            SakuraJuice.Play(SakuraJuice.Event.Pickup, transform.position);
             player.Heal(healAmount);
             Destroy(gameObject);
         }

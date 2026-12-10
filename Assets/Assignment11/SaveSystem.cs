@@ -88,14 +88,14 @@ public static class SaveSystem
             Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
             string temp = FilePath + ".tmp";
             File.WriteAllText(temp, JsonUtility.ToJson(Data, true));
-            if(File.Exists(FilePath)) File.Replace(temp, FilePath, null);
+            if(File.Exists(FilePath)) File.Replace(temp, FilePath, FilePath + ".bak");
             else File.Move(temp, FilePath);
             LastError = null;
             return true;
         }
         catch(Exception e) when(e is IOException || e is UnauthorizedAccessException || e is NotSupportedException) {
             LastError = "Progress could not be saved. Check available storage.";
-            Debug.LogWarning("Sakura save: " + e.Message);
+            Debug.LogWarning("Sakura save [" + FilePath + "] " + e.GetType().Name + " (0x" + e.HResult.ToString("X8") + "): " + e.Message);
             return false;
         }
     }

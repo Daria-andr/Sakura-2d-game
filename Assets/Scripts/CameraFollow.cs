@@ -10,6 +10,7 @@ public class CameraFollow : MonoBehaviour
     public float minX=-10,maxX=30,minY=-5,maxY=10;
     public bool autoBounds=true;
     Vector3 velocity;
+    Vector3 juiceOffset;
     Camera cam;
     float preferredSize;
     void Awake(){cam=GetComponent<Camera>();preferredSize=cam.orthographicSize;}
@@ -35,9 +36,11 @@ public class CameraFollow : MonoBehaviour
     }
     void LateUpdate()
     {
-        var position=transform.position;
+        var position=transform.position-juiceOffset;
         if(target!=null)position=Vector3.SmoothDamp(position,new Vector3(target.position.x+offset.x,position.y,offset.z),ref velocity,Mathf.Max(.01f,smoothTime));
         ApplyBounds(position);
+        juiceOffset = SakuraJuice.ShakeOffset;
+        transform.position += juiceOffset;
     }
     void ApplyBounds(Vector3 position)
     {

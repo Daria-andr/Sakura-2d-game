@@ -11,6 +11,7 @@ public static class SakuraAudioBuild
     [MenuItem("Tools/Sakura/Build Assignment 12 APK")]
     public static void Android() {
         Directory.CreateDirectory("Logs"); Directory.CreateDirectory("Builds/Android");
+        EditorUserBuildSettings.buildAppBundle = false;
         var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions {
             scenes=EditorBuildSettings.scenes.Where(s=>s.enabled).Select(s=>s.path).ToArray(),
             target=BuildTarget.Android, locationPathName="Builds/Android/Sakura-Assignment12.apk", options=BuildOptions.None

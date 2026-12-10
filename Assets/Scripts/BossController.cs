@@ -109,6 +109,7 @@ public class BossController : MonoBehaviour
     {
         if (IsDead || amount <= 0) return;
         SakuraAudio.Play(SakuraAudio.Cue.Hit);
+        SakuraJuice.Play(SakuraJuice.Event.Hit, transform.position, GetComponent<SpriteRenderer>(), true);
         CurrentHealth = Mathf.Max(0, CurrentHealth - amount);
         if (healthBar != null) healthBar.value = CurrentHealth;
         if (CurrentHealth > 0)
@@ -128,6 +129,7 @@ public class BossController : MonoBehaviour
 
         IsDead = true;
         SakuraAudio.Play(SakuraAudio.Cue.Death);
+        SakuraJuice.Play(SakuraJuice.Event.Death, transform.position);
         StopAllCoroutines();
         attacking = false;
         if (rb != null)

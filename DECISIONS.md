@@ -46,3 +46,27 @@ A screen-recording checklist is provided in DEMONSTRATION.md. No video is claime
 - Corrected: repeated Play Mode testing exposed an unreliable Master slider callback; all three sliders now use explicit enable/disable listener binding, with the former persistent Master callback removed.
 - Corrected: audio fields must be optional when reading old saves; invalid/missing audio values now default without resetting valid progress. Final Play Mode suite passed 37 assertions; a separate Unity process verified persisted settings and score.
 - Review required from the student: listen to the original synthesized audio, test on a physical phone and record the English defense. The first APK attempt failed because Android Tools rejected the Cyrillic project path; the short-path retry reached Gradle but failed with a loopback connection error and also reported missing Player scripts. No working APK is claimed.
+
+### Assignment 13 — Juice Pass (30 November 2026)
+- Request: add the assignment's juice pass to the existing Sakura campaign; preserve existing art, controls and earlier work. Student review of these decisions is still required.
+- Chosen: six short particle events, a 12-system bounded pool, a shared Sprite Unlit Shader Graph flash material, subtle URP Volume, strong-hit shake and 0.05-second hit stop.
+- Corrected: Unity compilation rejected a plain AnimationCurve for particle size; used MinMaxCurve. Delayed the old invulnerability blink by 0.1 seconds so it does not immediately hide the flash; clamped the FPS display to Game View bounds on desktop.
+- Corrected: GameManager explicitly cancels owned hit stop before changing timeScale; 21 Editor Play Mode checks passed, including pause, victory, material restore and pool stress. Shader import reported zero errors.
+- Pending real evidence: iPhone performance, connected Profiler capture and the student's narrated MP4. APK building is left to the student at her request; no phone results, video, commits or upload are claimed.
+
+### Unity Remote iPhone input repair (30 November 2026)
+- Diagnosed Input System 1.20.1 looking up UnityEditor.Remote.GenericRemote in UnityEditor.CoreModule, while Unity 6000.6.2f1 exposes it in UnityEditor.GenericRemoteModule; the original lookup silently registered no input callback.
+- Added editor-only SakuraRemoteCompatibility: registers the package's own message parser through the actual module only when the original lookup fails, and unregisters on assembly reload/quit. No player input or build settings changed.
+- Editor compilation and handler registration confirmed in Logs/Editor.log. End-to-end iPhone touch verification requires reconnecting Unity Remote after the editor restart; not yet confirmed.
+
+### Mobile control comfort (30 November 2026)
+- Student confirmed Unity Remote touch now works; requested more distance from iPhone screen cutouts and easier movement left.
+- Fixed joystick math: saved pad pivot is bottom-left, so raw local X was positive across the pad. Subtract rect.center.x and use the handle travel radius, with a small symmetric dead zone. Track the owning pointer so another finger cannot reset movement; disable the drag threshold for responsive dragging.
+- SafeArea now preserves valid hardware/simulator safe bounds and adds minimum comfort margins; wide landscape screens reserve 14% of screen height on each side even when Remote reports a full viewport. World rendering is unchanged.
+- Passed 15 centre/left/right/pivot/safe-area checks; inspected the landscape notch simulator. Physical comfort on the student's iPhone remains for her to verify. Backups: Backups/MobileComfort-before.
+
+### Mobile performance preparation (3 December 2026)
+- Request: optimize Sakura for at least 30 FPS on a phone. No actual installed-device benchmark was supplied; Remote's FPS is not a phone measurement.
+- Added a device-only 60 FPS target and runtime URP clone: render scale targets approximately 900 pixels on the short side, bounded between 0.5 and 0.85; overlay UI and touch coordinates remain native. Saved pipeline assets are not modified.
+- Mobile Bloom retains intensity/threshold but uses quarter-resolution filtering and four iterations. Mobile bursts emit about 30% fewer particles with a cap of 24 per pooled system. All six events and required effects remain enabled.
+- Cached the FPS GUI style/label and hit-flash material to avoid repeated allocations/resource lookups. Verify a fresh native build on the phone with FX ON; 30+ FPS is a target, not a measured or guaranteed result.

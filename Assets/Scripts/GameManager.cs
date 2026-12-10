@@ -22,6 +22,7 @@ public class GameManager : MonoBehaviour
     void Awake()
     {
         Instance = this;
+        SakuraJuice.CancelHitStop();
         Time.timeScale = 1f;
     }
 
@@ -53,6 +54,7 @@ public class GameManager : MonoBehaviour
         if (levelFinished) return;
         if (paused) SaveSystem.Save();
         if (pausePanel != null) pausePanel.SetActive(paused);
+        SakuraJuice.CancelHitStop();
         Time.timeScale = paused ? 0f : 1f;
         if(SakuraAudio.Instance) SakuraAudio.Instance.SetPaused(paused);
 
@@ -104,6 +106,7 @@ public class GameManager : MonoBehaviour
         if (levelFinished) return;
         if (LevelContext.Current != null) SaveSystem.Complete(LevelContext.Current.levelIndex, score);
         SakuraAudio.Play(SakuraAudio.Cue.Victory);
+        SakuraJuice.Play(SakuraJuice.Event.Win, player ? player.transform.position : Vector3.zero);
         EndLevel(winPanel);
     }
 
@@ -113,11 +116,13 @@ public class GameManager : MonoBehaviour
         if (pausePanel != null) pausePanel.SetActive(false);
         if (panel != null) panel.SetActive(true);
         if (player != null) player.ClearInput();
+        SakuraJuice.CancelHitStop();
         Time.timeScale = 0f;
     }
 
     public void RestartGame()
     {
+        SakuraJuice.CancelHitStop();
         Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
@@ -127,11 +132,13 @@ public class GameManager : MonoBehaviour
         string sceneName = SceneManager.GetActiveScene().name;
         if (sceneName == "Level1")
         {
+            SakuraJuice.CancelHitStop();
             Time.timeScale = 1f;
             SaveSystem.PlayLevel(1);
         }
         else if (sceneName == "Level2")
         {
+            SakuraJuice.CancelHitStop();
             Time.timeScale = 1f;
             SaveSystem.PlayLevel(2);
         }
@@ -140,6 +147,7 @@ public class GameManager : MonoBehaviour
     // Как в лекции: перед переходом в меню возвращаем обычную скорость времени.
     public void BackToMenu()
     {
+        SakuraJuice.CancelHitStop();
         Time.timeScale = 1f;
         SceneManager.LoadScene("MainMenu");
     }

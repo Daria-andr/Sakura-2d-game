@@ -99,6 +99,7 @@ IEnumerator ChangeDirection()
         if (isDead) return;
 
         SakuraAudio.Play(SakuraAudio.Cue.Hit);
+        SakuraJuice.Play(SakuraJuice.Event.Hit, transform.position, GetComponent<SpriteRenderer>(), false);
         currentHealth -= damage;
 
         if (currentHealth <= 0)
@@ -113,6 +114,7 @@ void Die()
 
     isDead = true;
     SakuraAudio.Play(SakuraAudio.Cue.Death);
+        SakuraJuice.Play(SakuraJuice.Event.Death, transform.position);
     StopAllCoroutines();
 
     rb.linearVelocity = Vector2.zero;

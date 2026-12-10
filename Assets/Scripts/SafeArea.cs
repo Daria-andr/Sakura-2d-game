@@ -26,13 +26,28 @@ public class SafeArea : MonoBehaviour
 
     static Rect VisibleSafeArea()
     {
-        Rect area = Screen.safeArea;
-        if (!Application.isMobilePlatform || area.width <= 0 || area.height <= 0 ||
-            area.xMin < 0 || area.yMin < 0 || area.xMax > Screen.width || area.yMax > Screen.height)
-            return new Rect(0, 0, Screen.width, Screen.height);
-        return area;
+        return ComfortableArea(Screen.safeArea, Screen.width, Screen.height);
     }
 
+    public static Rect ComfortableArea(Rect reported, int width, int height)
+    {
+        if (width <= 0 || height <= 0) return new Rect();
+        if (reported.width <= 0 || reported.height <= 0 || reported.xMin < 0 ||
+            reported.yMin < 0 || reported.xMax > width || reported.yMax > height)
+            reported = new Rect(0, 0, width, height);
+
+        // Remote can report the full editor viewport instead of phone cutouts.
+        // Reserve symmetric thumb/notch margins on wide landscape screens;
+        // keep any larger hardware-reported safe inset on an actual device.
+        float shortSide = Mathf.Min(width, height);
+        float side = shortSide * (width >= height * 1.9f ? .14f : .04f);
+        float vertical = shortSide * .03f;
+        float left = Mathf.Max(reported.xMin, side);
+        float right = Mathf.Min(reported.xMax, width - side);
+        float bottom = Mathf.Max(reported.yMin, vertical);
+        float top = Mathf.Min(reported.yMax, height - vertical);
+        return Rect.MinMaxRect(left, bottom, right, top);
+    }
     void ApplySafeArea()
     {
         if (Screen.width <= 0 || Screen.height <= 0)

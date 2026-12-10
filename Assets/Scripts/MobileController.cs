@@ -4,7 +4,8 @@ using UnityEngine.EventSystems;
 public class MobileController : MonoBehaviour,
     IPointerDownHandler,
     IPointerUpHandler,
-    IDragHandler
+    IDragHandler,
+    IInitializePotentialDragHandler
 {
     public enum ControlType
     {
@@ -23,6 +24,7 @@ public class MobileController : MonoBehaviour,
 
     private RectTransform rectTransform;
     private bool isPressed;
+    private int activePointerId;
 
     void Awake()
     {
@@ -34,10 +36,12 @@ public class MobileController : MonoBehaviour,
 
     public void OnPointerDown(PointerEventData eventData)
     {
-        if (player == null || Time.timeScale == 0f)
+        if (isPressed || player == null || Time.timeScale == 0f)
             return;
 
         isPressed = true;
+        activePointerId = eventData.pointerId;
+
 
         switch (controlType)
         {
@@ -55,9 +59,14 @@ public class MobileController : MonoBehaviour,
         }
     }
 
+    public void OnInitializePotentialDrag(PointerEventData eventData)
+    {
+        eventData.useDragThreshold = false;
+    }
+
     public void OnDrag(PointerEventData eventData)
     {
-        if (!isPressed || player == null)
+        if (!isPressed || eventData.pointerId != activePointerId || player == null)
             return;
 
         if (controlType == ControlType.Joystick)
@@ -66,7 +75,7 @@ public class MobileController : MonoBehaviour,
 
     public void OnPointerUp(PointerEventData eventData)
     {
-        ResetControl();
+        if (isPressed && eventData.pointerId == activePointerId) ResetControl();
     }
 
     void OnDisable()
@@ -93,6 +102,14 @@ public class MobileController : MonoBehaviour,
             handle.anchoredPosition = Vector2.zero;
     }
 
+    public static float HorizontalInput(float localX, Rect rect, float travel)
+    {
+        float radius = Mathf.Max(1f, Mathf.Min(travel, rect.width * .5f));
+        float value = Mathf.Clamp((localX - rect.center.x) / radius, -1f, 1f);
+        const float deadZone = .08f;
+        return Mathf.Abs(value) <= deadZone ? 0f
+            : Mathf.Sign(value) * (Mathf.Abs(value) - deadZone) / (1f - deadZone);
+    }
     void UpdateJoystick(PointerEventData eventData)
     {
         if (rectTransform == null || player == null)
@@ -105,13 +122,9 @@ public class MobileController : MonoBehaviour,
                 out Vector2 localPoint))
             return;
 
-        float halfWidth = rectTransform.rect.width * 0.5f;
-        float horizontal = Mathf.Clamp(
-            localPoint.x / Mathf.Max(halfWidth, 1f),
-            -1f,
-            1f
-        );
-
+        // Local coordinates are relative to the pivot, which is bottom-left
+        // in the saved scenes. Subtract the actual rect centre for equal travel.
+        float horizontal = HorizontalInput(localPoint.x, rectTransform.rect, movementRange);
         player.SetMobileMove(horizontal);
 
         if (handle != null)

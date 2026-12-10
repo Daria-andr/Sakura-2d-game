@@ -111,7 +111,11 @@ public class PlayerMovement : MonoBehaviour
                 groundLayer
             );
 
-        if (groundObserved && !previouslyGrounded && isGrounded && rb.linearVelocity.y <= .1f) SakuraAudio.Play(SakuraAudio.Cue.Land);
+        if (groundObserved && !previouslyGrounded && isGrounded && rb.linearVelocity.y <= .1f)
+        {
+            SakuraAudio.Play(SakuraAudio.Cue.Land);
+            SakuraJuice.Play(SakuraJuice.Event.Land, groundCheck.position);
+        }
         groundObserved = true;
 
         // Поворот персонажа
@@ -232,6 +236,7 @@ public class PlayerMovement : MonoBehaviour
         }
 
         SakuraAudio.Play(SakuraAudio.Cue.Shot);
+        SakuraJuice.Play(SakuraJuice.Event.Shot, bulletPoint.position);
     }
 
 
