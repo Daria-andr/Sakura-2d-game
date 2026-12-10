@@ -109,6 +109,16 @@ public static class SakuraReleaseBuild
         Debug.Log("Sakura release: built " + path);
     }
 
+    [MenuItem("Tools/Sakura/Release/4. Play test + store screenshots")]
+    public static void PlayTest()
+    {
+        if (EditorApplication.isPlaying) return;
+        if (!UnityEditor.SceneManagement.EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/MainMenu.unity");
+        EditorPrefs.SetBool(SakuraPlaytest.FlagKey, true);
+        EditorApplication.isPlaying = true;
+    }
+
     static string Env(string name, string fallback)
     {
         string v = Environment.GetEnvironmentVariable(name);

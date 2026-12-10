@@ -10,6 +10,7 @@ public sealed class SakuraJuice : MonoBehaviour
     public enum Event { Hit, Pickup, Death, Land, Win, Shot }
     public static SakuraJuice Instance { get; private set; }
     public static bool EffectsEnabled { get; private set; } = true;
+    public static bool HideCounter; // store screenshots only; the counter stays on for phone FPS clips
     public static Vector3 ShakeOffset { get; private set; }
     readonly ParticleSystem[] pool = new ParticleSystem[12];
     Volume volume;
@@ -132,6 +133,7 @@ public sealed class SakuraJuice : MonoBehaviour
     }
     void OnGUI()
     {
+        if (HideCounter) return;
         float scale = Mathf.Max(1, Screen.height / 720f);
         var safe = Screen.safeArea;
         if (!Application.isMobilePlatform || safe.width <= 0 || safe.height <= 0 || safe.xMax > Screen.width || safe.yMax > Screen.height)

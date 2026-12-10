@@ -24,6 +24,7 @@ public class SakuraAds : MonoBehaviour
 
     public static SakuraAds Instance { get; private set; }
     static float lastInterstitialTime;
+    public static bool HideSimulatedBanner; // editor store screenshots only
 
     public static bool RewardedReady => Instance != null && Instance.IsRewardedLoaded();
     public static float SecondsUntilInterstitialAllowed =>
@@ -198,7 +199,7 @@ public class SakuraAds : MonoBehaviour
         big.fontSize = unit * 2; small.fontSize = unit; buttonStyle.fontSize = unit;
         GUI.depth = -1000;
 
-        if (bannerVisible && showing == Fake.None)
+        if (bannerVisible && showing == Fake.None && !HideSimulatedBanner)
         {
             float h = Mathf.Max(50f, Screen.height * 0.08f);
             var r = new Rect(Screen.width * 0.2f, Screen.height - h, Screen.width * 0.6f, h);

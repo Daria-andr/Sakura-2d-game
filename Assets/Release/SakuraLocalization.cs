@@ -172,16 +172,21 @@ public static class SakuraLocalization
         if (canvas == null) return;
         var template = canvas.GetComponentInChildren<TMP_Text>(true);
 
+        // Full-screen container kept inside the notch-safe area by the project's SafeArea component
+        // (Screen.safeArea is not reliable yet while the scene is loading).
+        var safe = new GameObject("LanguageBarSafeArea", typeof(RectTransform));
+        var safeRect = (RectTransform)safe.transform;
+        safeRect.SetParent(canvas.transform, false);
+        safeRect.anchorMin = Vector2.zero; safeRect.anchorMax = Vector2.one;
+        safeRect.offsetMin = safeRect.offsetMax = Vector2.zero;
+        safe.AddComponent<SafeArea>();
+        safeRect.SetAsLastSibling();
+
         var bar = new GameObject("LanguageBar", typeof(RectTransform), typeof(HorizontalLayoutGroup));
         var rect = (RectTransform)bar.transform;
-        rect.SetParent(canvas.transform, false);
+        rect.SetParent(safeRect, false);
         rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1f, 1f);
-        // Stay inside the notch-safe area: same comfort margin idea as SafeArea.cs.
-        Rect safe = Screen.safeArea;
-        float scale = canvas.scaleFactor > 0 ? canvas.scaleFactor : 1f;
-        float right = (Screen.width - safe.xMax) / scale + 24f;
-        float top = (Screen.height - safe.yMax) / scale + 18f;
-        rect.anchoredPosition = new Vector2(-right, -top);
+        rect.anchoredPosition = new Vector2(-8f, -8f);
         rect.sizeDelta = new Vector2(560f, 64f);
         var layout = bar.GetComponent<HorizontalLayoutGroup>();
         layout.spacing = 10f; layout.childAlignment = TextAnchor.UpperRight;
@@ -194,7 +199,6 @@ public static class SakuraLocalization
             AddBarButton(bar.transform, template, Labels[i], 100f, () => SetLanguage(code), code);
         }
         AddBarButton(bar.transform, template, "PRIVACY", 210f, () => Application.OpenURL(PrivacyPolicyUrl), null);
-        bar.transform.SetAsLastSibling();
     }
 
     static void AddBarButton(Transform parent, TMP_Text template, string label, float width, Action onClick, string code)
@@ -243,6 +247,15 @@ public class SakuraLocalizedText : MonoBehaviour
     {
         label = GetComponent<TMP_Text>();
         SakuraLocalization.TryFindKey(label.text.Trim(), out key);
+        // One-word buttons (JUMP -> ПРЫЖОК, СЕКІРУ) must shrink, never break inside the word.
+        if (key != null && key.IndexOf(' ') < 0 && !label.enableAutoSizing)
+        {
+            float size = label.fontSize;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.enableAutoSizing = true;
+            label.fontSizeMax = size;
+            label.fontSizeMin = Mathf.Max(8f, size * 0.55f);
+        }
     }
 
     void OnEnable() { SakuraLocalization.Changed += Apply; Apply(); }

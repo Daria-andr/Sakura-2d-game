@@ -58,19 +58,52 @@ public class VictoryPanelView : MonoBehaviour
         foreach (var t in adButton.GetComponentsInChildren<SakuraLocalizedText>(true)) Destroy(t);
         adButtonText = adButton.GetComponentInChildren<TMP_Text>(true);
 
-        // Without a layout group, place the copy under the primary button.
-        if (adButton.transform.parent.GetComponent<LayoutGroup>() == null)
-        {
-            var src = (RectTransform)primaryButton.transform;
-            var dst = (RectTransform)adButton.transform;
-            var menu = (RectTransform)menuButton.transform;
-            float step = Mathf.Abs(src.anchoredPosition.y - menu.anchoredPosition.y);
-            if (step < 1f) step = src.rect.height * 1.25f;
-            float lowest = Mathf.Min(src.anchoredPosition.y, menu.anchoredPosition.y);
-            dst.anchoredPosition = new Vector2(src.anchoredPosition.x, lowest - step);
-        }
         adButton.transform.SetSiblingIndex(primaryButton.transform.GetSiblingIndex() + 1);
         RefreshAdButton(false);
+        if (isActiveAndEnabled) LayoutButtons();
+    }
+
+    void OnEnable() { if (adButton != null) LayoutButtons(); }
+
+    // Fits CONTINUE / MAIN MENU / AD into the panel box under the title, instead of letting the
+    // third button hang below the box.
+    void LayoutButtons()
+    {
+        var parent = (RectTransform)primaryButton.transform.parent;
+        if (parent.GetComponent<LayoutGroup>() != null) return;
+        Canvas.ForceUpdateCanvases();
+        var canvas = parent.GetComponentInParent<Canvas>()?.rootCanvas;
+        // The box is the closest ancestor clearly smaller than the screen.
+        RectTransform box = parent;
+        while (box != null && canvas != null && box.rect.height > ((RectTransform)canvas.transform).rect.height * 0.9f)
+            box = box.parent as RectTransform;
+        if (box == null) return;
+
+        float top = box.rect.yMax - 20f;
+        if (titleText != null && titleText.transform.IsChildOf(box))
+        {
+            var corners = new Vector3[4];
+            titleText.rectTransform.GetWorldCorners(corners);
+            top = Mathf.Min(top, box.InverseTransformPoint(corners[0]).y - 24f);
+        }
+        float bottom = box.rect.yMin + 36f;
+        var buttons = new[] { (RectTransform)primaryButton.transform, (RectTransform)menuButton.transform, (RectTransform)adButton.transform };
+        float slot = (top - bottom) / buttons.Length;
+        foreach (var b in buttons)
+        {
+            float h = Mathf.Min(b.rect.height, slot - 18f);
+            if (Mathf.Approximately(b.anchorMin.y, b.anchorMax.y)) b.sizeDelta = new Vector2(b.sizeDelta.x, h);
+        }
+        for (int i = 0; i < buttons.Length; i++)
+        {
+            var b = buttons[i];
+            var corners = new Vector3[4];
+            b.GetWorldCorners(corners);
+            Vector3 centre = (corners[0] + corners[2]) * 0.5f;
+            Vector3 local = box.InverseTransformPoint(centre);
+            Vector3 target = box.TransformPoint(new Vector3(local.x, top - slot * (i + 0.5f), local.z));
+            b.position += target - centre;
+        }
     }
 
     void WatchAd()
