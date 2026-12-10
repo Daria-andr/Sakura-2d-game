@@ -17,6 +17,9 @@ public class GameManager : MonoBehaviour
     private int enemiesLeft;
     private int score;
     private bool levelFinished;
+    private bool levelWon;
+    private bool rewardUsed;
+    private bool loadingNext;
     private PlayerMovement player;
 
     void Awake()
@@ -104,6 +107,7 @@ public class GameManager : MonoBehaviour
     public void FinishLevel()
     {
         if (levelFinished) return;
+        levelWon = true;
         if (LevelContext.Current != null) SaveSystem.Complete(LevelContext.Current.levelIndex, score);
         SakuraAudio.Play(SakuraAudio.Cue.Victory);
         SakuraJuice.Play(SakuraJuice.Event.Win, player ? player.transform.position : Vector3.zero);
@@ -130,18 +134,38 @@ public class GameManager : MonoBehaviour
     public void ContinueGame()
     {
         string sceneName = SceneManager.GetActiveScene().name;
-        if (sceneName == "Level1")
+        int next = sceneName == "Level1" ? 1 : sceneName == "Level2" ? 2 : -1;
+        if (next < 0 || loadingNext) return;
+        loadingNext = true;
+        // Part A: an interstitial may appear only here, between levels, and at most once per 3 minutes.
+        SakuraAds.ShowInterstitialBetweenLevels(() =>
         {
             SakuraJuice.CancelHitStop();
             Time.timeScale = 1f;
-            SaveSystem.PlayLevel(1);
-        }
-        else if (sceneName == "Level2")
-        {
-            SakuraJuice.CancelHitStop();
-            Time.timeScale = 1f;
-            SaveSystem.PlayLevel(2);
-        }
+            SaveSystem.PlayLevel(next);
+        });
+    }
+
+    public int Score => score;
+    public bool CanDoubleScore => levelWon && !rewardUsed;
+    public bool RewardUsed => rewardUsed;
+
+    // Part A: rewarded ad on the victory panel. The bonus is applied only inside the
+    // reward callback, so closing the ad early gives nothing.
+    public void WatchAdForDoubleScore(System.Action<bool> finished)
+    {
+        if (!CanDoubleScore) { finished?.Invoke(false); return; }
+        bool rewarded = false;
+        SakuraAds.ShowRewarded(
+            onReward: () =>
+            {
+                if (rewardUsed) return;
+                rewardUsed = rewarded = true;
+                score *= 2;
+                if (LevelContext.Current != null) SaveSystem.Complete(LevelContext.Current.levelIndex, score);
+                UpdateEnemyUI();
+            },
+            onClosed: () => finished?.Invoke(rewarded));
     }
 
     // Как в лекции: перед переходом в меню возвращаем обычную скорость времени.
