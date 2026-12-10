@@ -70,3 +70,11 @@ A screen-recording checklist is provided in DEMONSTRATION.md. No video is claime
 - Added a device-only 60 FPS target and runtime URP clone: render scale targets approximately 900 pixels on the short side, bounded between 0.5 and 0.85; overlay UI and touch coordinates remain native. Saved pipeline assets are not modified.
 - Mobile Bloom retains intensity/threshold but uses quarter-resolution filtering and four iterations. Mobile bursts emit about 30% fewer particles with a cap of 24 per pooled system. All six events and required effects remain enabled.
 - Cached the FPS GUI style/label and hit-flash material to avoid repeated allocations/resource lookups. Verify a fresh native build on the phone with FX ON; 30+ FPS is a target, not a measured or guaranteed result.
+
+### Assignment 14–15 — Release Sprint (10 December 2026)
+- Asked the agent to prepare ads, a signed build, pooling and kz/ru/en for store release. Student review and rewording of these lines is still required.
+- Ads: only Google sample unit IDs. The rewarded x2 score is applied inside the user-earned-reward callback, not on close; interstitial only on CONTINUE between levels with a 180 s gap; banner only in MainMenu. AdMob plugin not yet installed, so a labelled simulated test ad runs the same rules until SAKURA_ADMOB is detected.
+- Corrected: the victory-panel ad button first checked CanDoubleScore before the level was won and showed "doubled" at start; now it checks only whether the reward was used.
+- Pooling: bullets and boss projectiles go through ObjectPool; Bullet state (collider, Rigidbody2D, Animator, lifetime) is reset in OnEnable. Removed per-shot editor file logging and CircleCastAll allocations, which would hide the GC Alloc difference in the Profiler.
+- Fonts: Oswald has no Cyrillic (checked the glyph table); Roboto Bold has ә ғ қ ң ө ұ ү һ і, added as a runtime TMP fallback. Keystore kept outside the repo, *.keystore/*.jks ignored; passwords typed only in Publishing Settings.
+- Verified: runtime and editor scripts compile with Unity's Roslyn against the project references. Not verified: Play Mode, phones, real AdMob SDK, AAB build, Profiler, store screenshots.
