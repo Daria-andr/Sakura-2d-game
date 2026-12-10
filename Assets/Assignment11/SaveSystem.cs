@@ -15,6 +15,7 @@ public class ProgressData
     public int audioVersion;
     public float musicVolume;
     public float sfxVolume;
+    public string language; // Assignment 14-15: "en", "ru" or "kk"; optional, so old saves still load
 }
 
 public static class SaveSystem
@@ -139,9 +140,16 @@ public static class SaveSystem
         if(music) Data.musicVolume = Mathf.Clamp01(value); else Data.sfxVolume = Mathf.Clamp01(value);
         Save(); Changed?.Invoke();
     }
+    public static void SetLanguage(string code)
+    {
+        EnsureLoaded();
+        Data.language = code;
+        Save(); Changed?.Invoke();
+    }
     public static void ResetProgress()
     {
-        Data = Defaults(); AudioListener.volume = 1f;
+        string language = Data != null ? Data.language : null;
+        Data = Defaults(); Data.language = language; AudioListener.volume = 1f; // keep the chosen language
         Save(); Changed?.Invoke();
     }
 }

@@ -9,20 +9,20 @@ public class ProgressMenu : MonoBehaviour
     public TMP_Text[] levelLabels;
     public Slider volumeSlider;
     public TMP_Text volumeLabel, statusLabel;
-    void OnEnable() { SaveSystem.EnsureLoaded(); SaveSystem.Changed += Refresh; Refresh(); }
-    void OnDisable() { SaveSystem.Changed -= Refresh; }
+    void OnEnable() { SaveSystem.EnsureLoaded(); SaveSystem.Changed += Refresh; SakuraLocalization.Changed += Refresh; Refresh(); }
+    void OnDisable() { SaveSystem.Changed -= Refresh; SakuraLocalization.Changed -= Refresh; }
     public void Refresh()
     {
         if(levelButtons != null) for(int i=0;i<levelButtons.Length;i++) {
             var colors = levelButtons[i].colors; colors.disabledColor = Color.white; levelButtons[i].colors = colors;
             levelButtons[i].interactable = i <= SaveSystem.Data.highestUnlocked;
-            levelLabels[i].text = "Level " + (i+1) + (i == 2 ? " - Boss" : "") +
-                (i > SaveSystem.Data.highestUnlocked ? " / Locked" :
-                 SaveSystem.Data.completed[i] ? " / Complete / Best: " + SaveSystem.Data.bestScores[i] : " / Ready");
+            levelLabels[i].text = SakuraLocalization.LevelName(i) + (i == 2 ? " - " + SakuraLocalization.T("Boss") : "") +
+                (i > SaveSystem.Data.highestUnlocked ? " / " + SakuraLocalization.T("Locked") :
+                 SaveSystem.Data.completed[i] ? " / " + SakuraLocalization.T("Complete") + " / " + SakuraLocalization.T("Best") + ": " + SaveSystem.Data.bestScores[i] : " / " + SakuraLocalization.T("Ready"));
         }
         if(volumeSlider != null) volumeSlider.SetValueWithoutNotify(SaveSystem.Data.volume);
-        if(volumeLabel != null) volumeLabel.text = "Master volume: " + Mathf.RoundToInt(SaveSystem.Data.volume*100) + "%";
-        if(statusLabel != null) statusLabel.text = SaveSystem.LastError ?? "Progress saved automatically";
+        if(volumeLabel != null) volumeLabel.text = SakuraLocalization.T("Master volume") + ": " + Mathf.RoundToInt(SaveSystem.Data.volume*100) + "%";
+        if(statusLabel != null) statusLabel.text = SakuraLocalization.T(SaveSystem.LastError ?? "Progress saved automatically");
     }
     public void OpenLevels() { levelsPanel.SetActive(true); Refresh(); }
     public void CloseLevels() { levelsPanel.SetActive(false); }

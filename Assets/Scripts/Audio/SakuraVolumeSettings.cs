@@ -8,22 +8,22 @@ public sealed class SakuraVolumeSettings : MonoBehaviour
     void OnEnable() {
         SaveSystem.EnsureLoaded();
         masterSlider.onValueChanged.AddListener(Master); musicSlider.onValueChanged.AddListener(Music); sfxSlider.onValueChanged.AddListener(Sfx);
-        SaveSystem.Changed += Refresh; Refresh();
+        SaveSystem.Changed += Refresh; SakuraLocalization.Changed += Refresh; Refresh();
     }
     void OnDisable() {
         masterSlider.onValueChanged.RemoveListener(Master); musicSlider.onValueChanged.RemoveListener(Music); sfxSlider.onValueChanged.RemoveListener(Sfx);
-        SaveSystem.Changed -= Refresh;
+        SaveSystem.Changed -= Refresh; SakuraLocalization.Changed -= Refresh;
     }
     void Master(float v) { SaveSystem.SetVolume(v); }
     void Music(float v) { SaveSystem.SetAudioVolume(true,v); }
     void Sfx(float v) { SaveSystem.SetAudioVolume(false,v); }
     void Refresh() {
         masterSlider.SetValueWithoutNotify(SaveSystem.Data.volume);
-        masterLabel.text = "Master volume: " + Mathf.RoundToInt(SaveSystem.Data.volume*100) + "%";
+        masterLabel.text = SakuraLocalization.T("Master volume") + ": " + Mathf.RoundToInt(SaveSystem.Data.volume*100) + "%";
         musicSlider.SetValueWithoutNotify(SaveSystem.Data.musicVolume);
         sfxSlider.SetValueWithoutNotify(SaveSystem.Data.sfxVolume);
-        musicLabel.text = "Music: " + Mathf.RoundToInt(SaveSystem.Data.musicVolume*100) + "%";
-        sfxLabel.text = "SFX: " + Mathf.RoundToInt(SaveSystem.Data.sfxVolume*100) + "%";
+        musicLabel.text = SakuraLocalization.T("Music") + ": " + Mathf.RoundToInt(SaveSystem.Data.musicVolume*100) + "%";
+        sfxLabel.text = SakuraLocalization.T("SFX") + ": " + Mathf.RoundToInt(SaveSystem.Data.sfxVolume*100) + "%";
     }
 }
 

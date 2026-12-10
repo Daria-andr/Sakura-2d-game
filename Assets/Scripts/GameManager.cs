@@ -85,8 +85,8 @@ public class GameManager : MonoBehaviour
 
     void UpdateEnemyUI()
     {
-        if (enemyText != null) enemyText.text = "Monsters: " + enemiesLeft;
-        if (scoreText != null) scoreText.text = "Score: " + score;
+        if (enemyText != null) enemyText.text = SakuraLocalization.T("Monsters") + ": " + enemiesLeft;
+        if (scoreText != null) scoreText.text = SakuraLocalization.T("Score") + ": " + score;
     }
 
     void OpenPortal()
