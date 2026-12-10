@@ -29,7 +29,7 @@ Everything up to the Publish button. Code is in `Assets/Release/`, store materia
 5. **Profiler proof:** connect a phone build (Development Build + Autoconnect Profiler), shoot for 20 s. Screenshot *CPU › GC Alloc* **before** (checkout the commit before pooling) and **after**.
 6. **Two phones:** install the APK on yours and a friend's, record a short clip on each with the FPS counter (FX ON).
 7. **Screen recording of all three ads** (banner in menu, interstitial after 3+ minutes between levels, rewarded x2).
-8. **Screenshots:** 4+ from the phone into `Store/screenshots/01.png…`, open `Store/store-listing.html` in Chrome → Print → *Save as PDF*.
+8. **Screenshots: done** — `Tools › Sakura › Release › 4` captures them; captioned sets in `Store/screenshots/googleplay/<lang>/` (1920×1080) and `Store/screenshots/appstore/<lang>/` (2796×1290); `Store/store-listing.pdf` is printed. Phone screenshots are still a nice extra.
 9. **GitHub Pages:** repository Settings › Pages › Deploy from branch `main` / folder `/docs`. Check the privacy URL opens.
 10. **DECISIONS.md** — rewrite the AI lines in your own words; **commit in steps** (not one dump); 2–3 min English video with script map.
 
